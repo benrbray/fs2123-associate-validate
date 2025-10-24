@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html >
+
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta http-equiv="Content-Style-Type" content="text/css" />
+        <meta name="generator" content="pandoc" />
+                        <title>LECTURE-PLAN</title>
+
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+    </head>
+
+    <body>
+                <h1>LECTURE-PLAN</h1>
+                <div id="hospital-model" class="slide section level1">
+                <h1>1. Hospital Model</h1>
+                <blockquote>
+                <p>Start with https://kitt.lewagon.com/db</p>
+                </blockquote>
+                <ol style="list-style-type: decimal">
+                <li>Create <code>doctors</code> table</li>
+                </ol>
+                <ul>
+                <li><code>first_name</code></li>
+                <li><code>last_name</code></li>
+                </ul>
+                <ol start="2" style="list-style-type: decimal">
+                <li>Create <code>interns</code> table</li>
+                </ol>
+                <ul>
+                <li><code>first_name</code></li>
+                <li><code>last_name</code></li>
+                </ul>
+                <ol start="3" style="list-style-type: decimal">
+                <li>Each doctor has many interns.</li>
+                </ol>
+                <ul>
+                <li>We should create a <code>doctor_id</code> foreign
+                key in the <code>interns</code> table.</li>
+                <li>Click <code>doctors</code> &gt; <code>id</code> &gt;
+                <code>Create foreign key</code> &gt; Click
+                <code>interns</code></li>
+                <li>Rename <code>id_doctors</code> to
+                <code>doctor_id</code> following
+                <strong>ActiveRecord</strong> convention.</li>
+                </ul>
+                <div class="float">
+                <img src="include/image.png" alt="alt text" />
+                <div class="figcaption">alt text</div>
+                </div>
+                </div>
+                <div id="initialize-project"
+                class="slide section level1">
+                <h1>2. Initialize Project</h1>
+                <div class="sourceCode" id="cb1"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>git clone lewagon<span class="kw">/</span>active<span class="kw">-</span>record<span class="kw">-</span>boilerplate livecode</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>cd livecode</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>rm <span class="kw">-</span>rf <span class="at">.git</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>bundle install</span></code></pre></div>
+                <p>See list of rake tasks:</p>
+                <pre><code>rake -T</code></pre>
+                <p>Initialize database, will create
+                <code>./db/development.sqlite3</code>:</p>
+                <div class="sourceCode" id="cb3"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>rake db<span class="wa">:create</span></span></code></pre></div>
+                </div>
+                <div id="begin-writing-migrations"
+                class="slide section level1">
+                <h1>3. Begin Writing Migrations</h1>
+                <blockquote>
+                <p><strong>Question</strong>: Which table should we
+                create first, <code>doctors</code> or
+                <code>interns</code>?</p>
+                </blockquote>
+                <h2 id="a.-create-doctors-table">3a. Create Doctors
+                Table</h2>
+                <p>Create migration file:</p>
+                <div class="sourceCode" id="cb4"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="cn">TIMESTAMP</span><span class="kw">=</span><span class="in">`rake db:timestamp`</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>touch db<span class="kw">/</span>migrate<span class="kw">/</span>$<span class="kw">{</span><span class="cn">TIMESTAMP</span><span class="kw">}</span>_create_doctors<span class="at">.rb</span></span></code></pre></div>
+                <div class="sourceCode" id="cb5"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">CreateDoctors</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Migration</span><span class="kw">[</span><span class="fl">7.0</span><span class="kw">]</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="cf">def</span> change</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    create_table <span class="wa">:doctors</span> <span class="cf">do</span> <span class="kw">|</span>t<span class="kw">|</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>      t<span class="at">.string</span> <span class="wa">:first_name</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>      t<span class="at">.string</span> <span class="wa">:last_name</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>      t<span class="at">.timestamps</span>(<span class="wa">null: </span><span class="dv">false</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <h2 id="b.-create-interns-table-with-foreign-key">3b.
+                Create Interns Table, with Foreign Key</h2>
+                <div class="sourceCode" id="cb6"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="cn">TIMESTAMP</span><span class="kw">=</span><span class="in">`rake db:timestamp`</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>touch db<span class="kw">/</span>migrate<span class="kw">/</span>$<span class="kw">{</span><span class="cn">TIMESTAMP</span><span class="kw">}</span>_create_interns<span class="at">.rb</span></span></code></pre></div>
+                <p>We include a foreign key reference to the
+                <code>doctors</code> table, and
+                <code>ActiveRecord</code> will automatically set the
+                column name <code>doctor_id</code>.</p>
+                <div class="sourceCode" id="cb7"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">CreateInterns</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Migration</span><span class="kw">[</span><span class="fl">7.0</span><span class="kw">]</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="cf">def</span> change</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>    create_table <span class="wa">:interns</span> <span class="cf">do</span> <span class="kw">|</span>t<span class="kw">|</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>      t<span class="at">.string</span> <span class="wa">:first_name</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>      t<span class="at">.string</span> <span class="wa">:last_name</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>      t<span class="at">.references</span> <span class="wa">:doctor</span>, <span class="wa">foreign_key: </span><span class="dv">true</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>      t<span class="at">.timestamps</span>(<span class="wa">null: </span><span class="dv">false</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <h2 id="c.-run-the-migrations">3c. Run the
+                Migrations</h2>
+                <p>We can run the migrations and see all the SQL code
+                that ActiveRecord generated for us!</p>
+                <div class="sourceCode" id="cb8"><pre
+                class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="ex">rake</span> db:migrate</span></code></pre></div>
+                <h2 id="create-models-for-doctor-and-intern">4. Create
+                Models for <code>Doctor</code> and
+                <code>Intern</code></h2>
+                <div class="sourceCode" id="cb9"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># app/models/doctor.rb</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Doctor</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  has_many <span class="wa">:interns</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <div class="sourceCode" id="cb10"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># app/models/intern.rb</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Intern</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  belongs_to <span class="wa">:doctor</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <h2 id="create-and-store-data">5. Create and store
+                data!</h2>
+                <h3 id="a.-create-a-doctor">5a. Create a Doctor!</h3>
+                <p>In <code>irb</code>:</p>
+                <div class="sourceCode" id="cb11"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">load</span> <span class="st">&quot;config/application.rb&quot;</span></span></code></pre></div>
+                <div class="sourceCode" id="cb12"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="kw">&gt;</span> house <span class="kw">=</span> <span class="dt">Doctor</span><span class="at">.new</span>(<span class="wa">first_name: </span><span class="st">&quot;Gregory&quot;</span>, <span class="wa">last_name: </span><span class="st">&quot;House&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&lt;Doctor:0x00007a852319c580</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a> <span class="wa">id: </span><span class="dv">nil</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a> <span class="wa">first_name: </span><span class="st">&quot;Gregory&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a> <span class="wa">last_name: </span><span class="st">&quot;House&quot;</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a> <span class="wa">created_at: </span><span class="dv">nil</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a> <span class="wa">updated_at: </span><span class="dv">nil</span><span class="kw">&gt;</span></span></code></pre></div>
+                <div class="sourceCode" id="cb13"><pre
+                class="sourceCode sql"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="op">&gt;</span> house.save</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="kw">TRANSACTION</span> (<span class="fl">0.1</span>ms)  <span class="cf">begin</span> <span class="kw">transaction</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  Doctor <span class="kw">Create</span> (<span class="fl">1.1</span>ms)  <span class="kw">INSERT</span> <span class="kw">INTO</span> <span class="ot">&quot;doctors&quot;</span> (<span class="ot">&quot;first_name&quot;</span>, <span class="ot">&quot;last_name&quot;</span>, <span class="ot">&quot;created_at&quot;</span>, <span class="ot">&quot;updated_at&quot;</span>) <span class="kw">VALUES</span> (?, ?, ?, ?) <span class="kw">RETURNING</span> <span class="ot">&quot;id&quot;</span>  [[<span class="ot">&quot;first_name&quot;</span>, <span class="ot">&quot;Gregory&quot;</span>], [<span class="ot">&quot;last_name&quot;</span>, <span class="ot">&quot;House&quot;</span>], [<span class="ot">&quot;created_at&quot;</span>, <span class="ot">&quot;2025-10-23 08:53:43.225690&quot;</span>], [<span class="ot">&quot;updated_at&quot;</span>, <span class="ot">&quot;2025-10-23 08:53:43.225690&quot;</span>]]</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="kw">TRANSACTION</span> (<span class="fl">0.1</span>ms)  <span class="kw">commit</span> <span class="kw">transaction</span></span></code></pre></div>
+                <div class="sourceCode" id="cb14"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="kw">&gt;</span> pp house</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&lt;Doctor:0x00007a852319c580</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a> <span class="wa">id: </span><span class="dv">1</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a> <span class="wa">first_name: </span><span class="st">&quot;Gregory&quot;</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a> <span class="wa">last_name: </span><span class="st">&quot;House&quot;</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a> <span class="wa">created_at: </span><span class="dv">2025-10-23</span> <span class="dv">08</span>:<span class="dv">53</span>:<span class="fl">43.22569</span> <span class="cn">UTC</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a> <span class="wa">updated_at: </span><span class="dv">2025-10-23</span> <span class="dv">08</span>:<span class="dv">53</span>:<span class="fl">43.22569</span> <span class="cn">UTC</span><span class="kw">&gt;</span></span></code></pre></div>
+                <h3 id="b.-create-an-intern">5b. Create an Intern!</h3>
+                <div class="sourceCode" id="cb15"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="kw">&gt;</span> alison <span class="kw">=</span> <span class="dt">Intern</span><span class="at">.new</span>(<span class="wa">first_name: </span><span class="st">&quot;Alison&quot;</span>, <span class="wa">last_name: </span><span class="st">&quot;Cameron&quot;</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="kw">&gt;</span> pp alison</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&lt;Intern:0x00007a85231d6e10</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a> <span class="wa">id: </span><span class="dv">nil</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a> <span class="wa">first_name: </span><span class="st">&quot;Alison&quot;</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a> <span class="wa">last_name: </span><span class="st">&quot;Cameron&quot;</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a> <span class="wa">doctor_id: </span><span class="dv">nil</span>,</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a> <span class="wa">created_at: </span><span class="dv">nil</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a> <span class="wa">updated_at: </span><span class="dv">nil</span><span class="kw">&gt;</span></span></code></pre></div>
+                <p>To say that <code>Dr. House</code> is Alison’s
+                doctor:</p>
+                <div class="sourceCode" id="cb16"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>❌ alison<span class="at">.doctor_id</span> <span class="kw">=</span> house<span class="at">.id</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>✅ alison<span class="at">.doctor</span>    <span class="kw">=</span> house    <span class="co"># ActiveRecord manages IDs for us!</span></span></code></pre></div>
+                <p>Create another intern:</p>
+                <div class="sourceCode" id="cb17"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>doug <span class="kw">=</span> <span class="dt">Intern</span><span class="at">.new</span>(<span class="wa">first_name: </span><span class="st">&quot;Doug&quot;</span>, <span class="wa">last_name: </span><span class="st">&quot;Berkley&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>doug<span class="at">.save</span></span></code></pre></div>
+                <h3 id="c.-list-all-interns">5c. List all Interns</h3>
+                <div class="sourceCode" id="cb18"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="kw">&gt;</span> pp <span class="dt">Intern</span><span class="at">.all</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="kw">[</span><span class="co">#&lt;Intern:0x00007a85231b7bc8</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="wa">id: </span><span class="dv">1</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="wa">first_name: </span><span class="st">&quot;Alison&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="wa">last_name: </span><span class="st">&quot;Cameron&quot;</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  <span class="wa">doctor_id: </span><span class="dv">1</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="wa">created_at: </span><span class="dv">2025-10-23</span> <span class="dv">09</span>:<span class="bn">03</span>:<span class="fl">58.659383</span> <span class="cn">UTC</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  <span class="wa">updated_at: </span><span class="dv">2025-10-23</span> <span class="dv">09</span>:<span class="bn">07</span>:<span class="fl">32.068867</span> <span class="cn">UTC</span><span class="kw">&gt;</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a> <span class="co">#&lt;Intern:0x00007a85231b7a88</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>  <span class="wa">id: </span><span class="dv">2</span>,</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>  <span class="wa">first_name: </span><span class="st">&quot;Doug&quot;</span>,</span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>  <span class="wa">last_name: </span><span class="st">&quot;Berkley&quot;</span>,</span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>  <span class="wa">doctor_id: </span><span class="dv">1</span>,</span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a>  <span class="wa">created_at: </span><span class="dv">2025-10-23</span> <span class="dv">09</span>:<span class="bn">07</span>:<span class="fl">39.565021</span> <span class="cn">UTC</span>,</span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>  <span class="wa">updated_at: </span><span class="dv">2025-10-23</span> <span class="dv">09</span>:<span class="bn">07</span>:<span class="fl">39.565021</span> <span class="cn">UTC</span><span class="kw">&gt;]</span></span></code></pre></div>
+                <p>After making the association, we can do:</p>
+                <div class="sourceCode" id="cb19"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="kw">&gt;</span> pp alison<span class="at">.doctor</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="kw">&gt;</span> pp house<span class="at">.interns</span></span></code></pre></div>
+                </div>
+                <div id="model-patients-and-consultations"
+                class="slide section level1">
+                <h1>6. Model Patients and Consultations</h1>
+                <p>The relationship between patients and doctors is
+                <strong>many-to-many</strong>.</p>
+                <ul>
+                <li>A single patient can have <strong>many</strong>
+                doctors.</li>
+                <li>Each doctor has <strong>many</strong> patients.</li>
+                </ul>
+                <p>So, we use an intermediate <code>consultations</code>
+                table to record connections between doctors and
+                patients.</p>
+                <h2 id="a.-schema-editor">6a. Schema Editor</h2>
+                <ol style="list-style-type: decimal">
+                <li><p>Add table <code>patients</code></p></li>
+                <li><p>Add table <code>consultations</code></p></li>
+                </ol>
+                <ul>
+                <li>foreign key <code>doctor_id</code></li>
+                <li>foreign key <code>patient_id</code></li>
+                </ul>
+                <div class="float">
+                <img src="include/image-1.png" alt="alt text" />
+                <div class="figcaption">alt text</div>
+                </div>
+                <h2
+                id="question-should-we-create-patients-or-consultations-first">Question:
+                Should we create <code>patients</code> or
+                <code>consultations</code> first?</h2>
+                <h2 id="b.-migration-patients-table">6b. Migration:
+                Patients Table</h2>
+                <div class="sourceCode" id="cb20"><pre
+                class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="va">TIMESTAMP</span><span class="op">=</span><span class="kw">`</span><span class="ex">rake</span> db:timestamp<span class="kw">`</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">touch</span> db/migrate/<span class="va">${TIMESTAMP}</span>_create_patients.rb</span></code></pre></div>
+                <div class="sourceCode" id="cb21"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">CreatePatients</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Migration</span><span class="kw">[</span><span class="fl">7.0</span><span class="kw">]</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="cf">def</span> change</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>    create_table <span class="wa">:patients</span> <span class="cf">do</span> <span class="kw">|</span>t<span class="kw">|</span></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>      t<span class="at">.string</span> <span class="wa">:first_name</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>      t<span class="at">.string</span> <span class="wa">:last_name</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>      t<span class="at">.timestamps</span></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <h2 id="c.-migration-consultations-table">6c. Migration:
+                Consultations Table</h2>
+                <div class="sourceCode" id="cb22"><pre
+                class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="va">TIMESTAMP</span><span class="op">=</span><span class="kw">`</span><span class="ex">rake</span> db:timestamp<span class="kw">`</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">touch</span> db/migrate/<span class="va">${TIMESTAMP}</span>_create_consultations.rb</span></code></pre></div>
+                <div class="sourceCode" id="cb23"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">CreateConsultations</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Migration</span><span class="kw">[</span><span class="fl">7.0</span><span class="kw">]</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="cf">def</span> change</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>    create_table <span class="wa">:consultations</span> <span class="cf">do</span> <span class="kw">|</span>t<span class="kw">|</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>      t<span class="at">.references</span> <span class="wa">:doctor</span>, <span class="wa">foreign_key: </span><span class="dv">true</span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>      t<span class="at">.references</span> <span class="wa">:patient</span>, <span class="wa">foreign_key: </span><span class="dv">true</span></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>      t<span class="at">.timestamps</span> <span class="wa">null: </span><span class="dv">false</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <h3 id="d.-run-migrations">6d. Run Migrations</h3>
+                <div class="sourceCode" id="cb24"><pre
+                class="sourceCode bash"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="ex">rake</span> db:migrate</span></code></pre></div>
+                </div>
+                <div id="create-models-for-patient-and-consultation"
+                class="slide section level1">
+                <h1>7. Create Models for <code>Patient</code> and
+                <code>Consultation</code></h1>
+                <div class="sourceCode" id="cb25"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Patient</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  has_many <span class="wa">:consultations</span></span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Doctor</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>  has_many <span class="wa">:interns</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>  has_many <span class="wa">:consultations</span></span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Consultation</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a>  belongs_to <span class="wa">:doctor</span></span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a>  belongs_to <span class="wa">:patient</span></span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                </div>
+                <div id="create-patients-try-out-associations"
+                class="slide section level1">
+                <h1>8. Create Patients, Try Out Associations!</h1>
+                <p>Create Patients</p>
+                <div class="sourceCode" id="cb26"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>bugsBunny <span class="kw">=</span> <span class="dt">Patient</span><span class="at">.new</span>(<span class="wa">first_name: </span><span class="st">&quot;Bugs&quot;</span>, <span class="wa">last_name: </span><span class="st">&quot;Bunny&quot;</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>bugsBunny<span class="at">.save</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>rogerRabbit <span class="kw">=</span> <span class="dt">Patient</span><span class="at">.new</span>(<span class="wa">first_name: </span><span class="st">&quot;Roger&quot;</span>, <span class="wa">last_name: </span><span class="st">&quot;Rabbit&quot;</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>rogerRabbit<span class="at">.save</span></span></code></pre></div>
+                <p>Create Consultations</p>
+                <div class="sourceCode" id="cb27"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>house <span class="kw">=</span> <span class="dt">Doctor</span><span class="at">.last</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>flu <span class="kw">=</span> <span class="dt">Consultation</span><span class="at">.new</span></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>flu<span class="at">.patient</span> <span class="kw">=</span> bugsBunny</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>flu<span class="at">.doctor</span> <span class="kw">=</span> house</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>flu<span class="at">.save</span></span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>brokenLeg <span class="kw">=</span> <span class="dt">Consultation</span><span class="at">.new</span></span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a>brokenLeg<span class="at">.patient</span> <span class="kw">=</span> rogerRabbit</span>
+<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a>brokenLeg<span class="at">.doctor</span> <span class="kw">=</span> house</span>
+<span id="cb27-11"><a href="#cb27-11" tabindex="-1"></a>brokenLeg<span class="at">.save</span></span></code></pre></div>
+                <p>View Associations</p>
+                <div class="sourceCode" id="cb28"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>pp <span class="dt">Consultation</span><span class="at">.all</span></span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>pp bugsBunny<span class="at">.consultations</span></span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>pp house<span class="at">.consultations</span></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>brokenLeg<span class="at">.patient.first_name</span></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>flu<span class="at">.patient.last_name</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a>flu<span class="at">.doctor.first_name</span></span></code></pre></div>
+                </div>
+                <div id="retrieve-patients-for-a-given-doctor"
+                class="slide section level1">
+                <h1>9. Retrieve Patients for a Given Doctor?</h1>
+                <p>Manually:</p>
+                <div class="sourceCode" id="cb29"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>house_patients <span class="kw">=</span> house<span class="at">.consultations.map</span> <span class="cf">do</span> <span class="kw">|</span>consultation<span class="kw">|</span></span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>  consultation<span class="at">.patient</span></span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="cf">end</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a>pp house_patients</span></code></pre></div>
+                <p><strong>A separate query is executed with every call
+                to <code>.patient()</code></strong>! This is not very
+                efficient! Thankfully <code>ActiveRecord</code> is here
+                to help!</p>
+                <div class="sourceCode" id="cb30"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Doctor</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>  has_many <span class="wa">:interns</span></span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>  has_many <span class="wa">:consultations</span></span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a></span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a>  <span class="co"># called a &quot;join query&quot;</span></span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a>  has_many <span class="wa">:patients</span>, <span class="wa">through: :consultations</span></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <p>This allows us to call <code>.patients</code> on the
+                doctor!</p>
+                <div class="sourceCode" id="cb31"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>house <span class="kw">=</span> <span class="dt">Doctor</span><span class="at">.last</span></span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>house<span class="at">.patients</span></span></code></pre></div>
+                <p>Behind the scenes it does an
+                <code>INNER JOIN</code>:</p>
+                <div class="sourceCode" id="cb32"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a><span class="cn">SELECT</span> <span class="st">&quot;patients&quot;</span><span class="kw">.*</span></span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a><span class="cn">FROM</span> <span class="st">&quot;patients&quot;</span></span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a><span class="cn">INNER</span> <span class="cn">JOIN</span> <span class="st">&quot;consultations&quot;</span></span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>  <span class="cn">ON</span> <span class="st">&quot;patients&quot;</span><span class="kw">.</span><span class="st">&quot;id&quot;</span> <span class="kw">=</span> <span class="st">&quot;consultations&quot;</span><span class="kw">.</span><span class="st">&quot;patient_id&quot;</span></span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a><span class="cn">WHERE</span> <span class="st">&quot;consultations&quot;</span><span class="kw">.</span><span class="st">&quot;doctor_id&quot;</span> <span class="kw">=</span> ?</span>
+<span id="cb32-6"><a href="#cb32-6" tabindex="-1"></a><span class="cn">LIMIT</span> ?  <span class="kw">[[</span><span class="st">&quot;doctor_id&quot;</span>, <span class="dv">1</span><span class="kw">]</span>, <span class="kw">[</span><span class="st">&quot;LIMIT&quot;</span>, <span class="dv">11</span><span class="kw">]]</span></span></code></pre></div>
+                </div>
+                <div id="slides-more-migration-examples"
+                class="slide section level1">
+                <h1>10. Slides: More Migration Examples</h1>
+                <ul>
+                <li>Adding / Removing a Column</li>
+                <li>Adding a Foreign Key</li>
+                <li>Validations</li>
+                </ul>
+                </div>
+                <div id="validation-every-doctor-must-have-a-last-name"
+                class="slide section level1">
+                <h1>11. Validation: Every Doctor MUST Have a Last
+                Name</h1>
+                <div class="sourceCode" id="cb33"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Doctor</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>  has_many <span class="wa">:interns</span></span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>  has_many <span class="wa">:consultations</span></span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a>  has_many <span class="wa">:patients</span>, <span class="wa">through: :consultations</span></span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a>  <span class="co"># ensures that last_name is not nil</span></span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a>  validates <span class="wa">:last_name</span>, <span class="wa">presence: </span><span class="dv">true</span></span>
+<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                <p>This prevents us from writing invalid instances to
+                the database:</p>
+                <div class="sourceCode" id="cb34"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>irb</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="kw">&gt;</span> <span class="fu">load</span> <span class="st">&quot;config/application.rb&quot;</span></span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a><span class="kw">&gt;</span> drPepper <span class="kw">=</span> <span class="dt">Doctor</span><span class="at">.new</span>(<span class="wa">first_name: </span><span class="st">&quot;Doctor&quot;</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a><span class="kw">&gt;</span> drPepper</span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a><span class="co">#&lt;Doctor:0x000079ee0817e808</span></span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a> <span class="wa">id: </span><span class="dv">nil</span>,</span>
+<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a> <span class="wa">first_name: </span><span class="st">&quot;Doctor&quot;</span>,</span>
+<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a> <span class="wa">last_name: </span><span class="dv">nil</span>,</span>
+<span id="cb34-9"><a href="#cb34-9" tabindex="-1"></a> <span class="wa">created_at: </span><span class="dv">nil</span>,</span>
+<span id="cb34-10"><a href="#cb34-10" tabindex="-1"></a> <span class="wa">updated_at: </span><span class="dv">nil</span><span class="kw">&gt;</span></span></code></pre></div>
+                <p>Let’s try to write this invalid instance to the
+                database:</p>
+                <div class="sourceCode" id="cb35"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="co"># a return value of `false` means the instance failed to save!!!</span></span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a><span class="kw">&gt;</span> drPepper<span class="at">.save</span></span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a><span class="kw">=&gt;</span> <span class="dv">false</span></span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a><span class="kw">&gt;</span> drPepper<span class="at">.errors.messages</span></span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a><span class="kw">=&gt;</span> <span class="kw">{</span><span class="wa">:last_name=</span><span class="kw">&gt;[</span><span class="st">&quot;can&#39;t be blank&quot;</span><span class="kw">]}</span></span></code></pre></div>
+                <p>Let’s fix the mistake:</p>
+                <div class="sourceCode" id="cb36"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="kw">&gt;</span> drPepper<span class="at">.last_name</span> <span class="kw">=</span> <span class="st">&quot;Pepper&quot;</span></span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a><span class="kw">&gt;</span> drPepper<span class="at">.valid?</span></span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a><span class="kw">=&gt;</span> <span class="dv">true</span></span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a><span class="kw">&gt;</span> drPepper<span class="at">.save</span></span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a><span class="kw">=&gt;</span> <span class="dv">true</span></span></code></pre></div>
+                </div>
+                <div id="validation-no-two-doctors-have-the-same-name"
+                class="slide section level1">
+                <h1>12. Validation: No Two Doctors Have the Same
+                Name</h1>
+                <div class="sourceCode" id="cb37"><pre
+                class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Doctor</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Base</span></span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>  <span class="co"># unique last name</span></span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>  validates <span class="wa">:last_name</span>, <span class="wa">uniqueness: </span><span class="dv">true</span></span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a>  <span class="co"># unique first name / last name pair</span></span>
+<span id="cb37-6"><a href="#cb37-6" tabindex="-1"></a>  <span class="co"># &quot;two instances with the same last_name cannot also have the same first_name&quot;</span></span>
+<span id="cb37-7"><a href="#cb37-7" tabindex="-1"></a>  validates <span class="wa">:first_name</span>, <span class="wa">uniqueness: </span><span class="kw">{</span> <span class="wa">scope: :last_name</span> <span class="kw">}</span></span>
+<span id="cb37-8"><a href="#cb37-8" tabindex="-1"></a></span>
+<span id="cb37-9"><a href="#cb37-9" tabindex="-1"></a>  <span class="co"># length of last name must be at least 3</span></span>
+<span id="cb37-10"><a href="#cb37-10" tabindex="-1"></a>  validates <span class="wa">:last_name</span>, <span class="wa">length: </span><span class="kw">{</span> <span class="wa">minimum: </span><span class="dv">3</span> <span class="kw">}</span></span>
+<span id="cb37-11"><a href="#cb37-11" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+                </div>
+    </body>
+</html>
